@@ -44,7 +44,7 @@
 })();
 </script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/v1/*"}},{"not":{"href_matches":"/legacy/*"}}]},"eagerness":"moderate"}]}</script>
-<link rel="preconnect" href="https://ws.audioscrobbler.com">
+<link rel="preconnect" href="https://api.listenbrainz.org">
 <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-serif-italic-os.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/schibsted-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -216,8 +216,8 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
             <div class="np-info">
               <span id="np-when">Lo último que ha sonado</span>
               <div class="np-txt">
-                <a id="np-title" href="https://www.last.fm/user/sobaco27" target="_blank" rel="noopener">Cargando…</a>
-                <span id="np-artist">Last.fm</span>
+                <a id="np-title" href="https://listenbrainz.org/user/carmoran/" target="_blank" rel="noopener">Cargando…</a>
+                <span id="np-artist">ListenBrainz</span>
               </div>
               <div class="track js-only"><div id="prog"></div></div>
             </div>

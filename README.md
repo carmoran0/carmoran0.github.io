@@ -6,7 +6,7 @@ La web está en [carmoran.com](https://carmoran.com) (ver `CNAME`). La versión 
 
 Raíz del repositorio
 
-- `index.html` — Portada: racha, música (Last.fm), mapa de escuchas, últimas pelis (Letterboxd) y contacto.
+- `index.html` — Portada: racha, música (ListenBrainz), mapa de escuchas, últimas pelis (Letterboxd) y contacto.
 - `404.html` — Página de error 404. Usa `data/v1.json` para buscar la ruta en `v1/`.
 - `CNAME` — Dominio de GitHub Pages.
 - `robots.txt` — Solo bloquea `v1/` y `legacy/`. Las páginas actuales llevan `<meta name="robots" content="noindex">`: los buscadores las leen y no las indexan, y los bots de vista previa (X, LinkedIn, Slack) ven la tarjeta.
@@ -17,7 +17,7 @@ Raíz del repositorio
 Directorios principales
 
 - `assets/` — Recursos compartidos por todas las páginas.
-	- `main.js` — Lógica de la portada: racha de Duolingo, Last.fm (ahora suena, top de artistas y preview de 30 s), acento de color sacado de la portada, mapa de escuchas del último año, feed de Letterboxd y pie «Actualizada hace X».
+	- `main.js` — Lógica de la portada: racha de Duolingo, ListenBrainz (ahora suena, top de artistas y preview de 30 s), acento de color sacado de la portada, mapa de escuchas del último año, feed de Letterboxd y pie «Actualizada hace X».
 	- `theme.js` — Botón de modo claro/oscuro. Dos estados: seguir al sistema o fijar el contrario; si se vuelve a lo del sistema, se borra lo guardado.
 	- `base.css` — Fuentes, colores (`light-dark()`, siguen a `color-scheme`), marco, iconos (`.ico`: el SVG hace de máscara y toma el color del texto) y transiciones.
 	- `fonts/` — Fuentes autoalojadas (IBM Plex Mono, Instrument Serif, Schibsted Grotesk) y su licencia `OFL.txt`. Schibsted es una instancia estática a 400 de la variable (el único peso que se usa) y la cursiva de Instrument Serif solo trae «O» y «S» (para Carl*OS*): si se usa cursiva en otro sitio, hay que regenerarla con más letras (`fontTools.subset`).
@@ -36,8 +36,8 @@ Directorios principales
 	- `v1.json` — Lista de ficheros de `v1/`. Si cambia `v1/`, hay que regenerarla.
 
 - `developer/` — Scripts de mantenimiento.
-	- `update-scrobbles.js` — Cuenta las escuchas por día (hora de Madrid) con `user.getrecenttracks` y guarda `data/scrobbles.json`, hasta ayer (hoy aún no ha acabado). Solo pide los días que faltan y la última semana.
-	- `update-scrobbles.test.js` — Comprueba la medianoche de Madrid en los cambios de hora.
+	- `update-scrobbles.js` — Cuenta las escuchas por día (hora de Madrid) con la API pública de ListenBrainz (sin token) y guarda `data/scrobbles.json`, hasta ayer (hoy aún no ha acabado). Solo pide los días que faltan y los últimos 30; los días anteriores a lo que tiene ListenBrainz conservan el valor guardado.
+	- `update-scrobbles.test.js` — Comprueba la medianoche de Madrid en los cambios de hora y que cada escucha cae en su día.
 	- `csp.js` — La CSP va en una `<meta>` de cada página y permite los `<script>` en línea por su hash. **Si se toca un script en línea (o las speculation rules), hay que ejecutar `node developer/csp.js`**; si no, el navegador lo bloquea.
 	- `csp.test.js` — Falla si alguna CSP no está al día.
 	- Todos los tests: `node --test "developer/*.test.js"`.

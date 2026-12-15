@@ -5,10 +5,12 @@
  * durante las últimas 53 semanas hasta ayer, para el mapa de escuchas de la portada.
  * Hoy no entra: la Action corre poco después de medianoche y el día saldría casi a cero.
  *
- * Last.fm no da recuentos por día, pero user.getrecenttracks con from/to y limit=1
- * devuelve el total del intervalo en @attr.total: una petición por día.
- * Solo se piden los días que faltan y la última semana: así un día que se guardó a medias
- * (una noche sin Action o con Last.fm caído) se corrige solo.
+ * Fuente: ListenBrainz (la lectura es pública, sin token). Se piden las escuchas en páginas
+ * de 1000, de la más nueva a la más vieja, y se cuentan por día aquí.
+ * Solo se piden los días que faltan y los últimos REFRESH: así un día que se guardó a medias
+ * (una noche sin Action, una importación aún en marcha) se corrige solo.
+ * Los días anteriores a la primera escucha que devuelve ListenBrainz conservan el valor
+ * guardado (los de la época de Last.fm, o los que la importación aún no ha traído).
  *
  * Sin dependencias (Node >= 18 por fetch nativo).
  */
@@ -16,10 +18,11 @@
 const fs = require('fs');
 const path = require('path');
 
-const USER = 'sobaco27';
-const KEY = process.env.LASTFM_KEY || 'c34e2201253c0fb7ff1d0b56101b4391';
+const USER = 'carmoran';
+const API = `https://api.listenbrainz.org/1/user/${USER}/listens`;
 const FILE = path.join('data', 'scrobbles.json');
 const DAYS = 53 * 7;
+const REFRESH = 30;
 const TZ = 'Europe/Madrid';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -39,52 +42,70 @@ const midnight = (ymd) => {
 const ymd = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(t);
 const addDays = (day, n) => new Date(Date.parse(day + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 
-async function count(day) {
-    const q = new URLSearchParams({
-        method: 'user.getrecenttracks', user: USER, api_key: KEY, format: 'json', limit: '1',
-        from: String(midnight(day)), to: String(midnight(addDays(day, 1)) - 1),
-    });
-    for (let i = 0; i < 3; i++) {
+// Escuchas por día de Madrid a partir de sus listened_at (segundos UNIX)
+const tally = (timestamps) => {
+    const out = {};
+    for (const t of timestamps) {
+        const day = ymd(t * 1000);
+        out[day] = (out[day] || 0) + 1;
+    }
+    return out;
+};
+
+async function get(url) {
+    for (let i = 0; i < 4; i++) {
         try {
-            const r = await fetch('https://ws.audioscrobbler.com/2.0/?' + q);
-            const d = await r.json();
-            const total = d?.recenttracks?.['@attr']?.total;
-            if (total !== undefined) return +total;
+            const r = await fetch(url);
+            if (r.status === 429) {
+                await sleep((+r.headers.get('x-ratelimit-reset-in') || 10) * 1000 + 500);
+                continue;
+            }
+            if (r.ok) return await r.json();
         } catch (e) {}
         await sleep(1500 * (i + 1));
     }
-    return null;
+    throw new Error('ListenBrainz no responde: ' + url);
+}
+
+// listened_at de las escuchas en [from, to), de la más nueva a la más vieja
+async function listened(from, to) {
+    const out = [];
+    let max = to;
+    for (;;) {
+        const ls = (await get(`${API}?count=1000&max_ts=${max}`))?.payload?.listens || [];
+        for (const l of ls) if (l.listened_at >= from) out.push(l.listened_at);
+        const oldest = ls.at(-1)?.listened_at;
+        // max_ts es exclusivo: si la página no avanza (1000 escuchas en el mismo segundo) se para
+        if (ls.length < 1000 || oldest < from || oldest >= max) break;
+        max = oldest;
+        await sleep(300);
+    }
+    return out;
 }
 
 async function main() {
     let old = {};
     try { old = JSON.parse(fs.readFileSync(FILE, 'utf8')).days || {}; } catch (e) {}
 
-    const yesterday = addDays(ymd(Date.now()), -1);
+    const today = ymd(Date.now());
+    const window = Array.from({ length: DAYS }, (_, i) => addDays(today, i - DAYS));
+    const first = window.find((d, i) => i >= DAYS - REFRESH || old[d] === undefined);
+
+    const counts = tally(await listened(midnight(first), midnight(today)));
+    const since = Object.keys(counts).sort()[0];
+    // Ni una escucha en todo el tramo: importación vacía o API rota. Mejor no tocar el fichero.
+    if (!since) throw new Error(`ListenBrainz no devuelve escuchas desde ${first}`);
+
     const days = {};
-    let fetched = 0, failed = 0;
-    for (let i = DAYS - 1; i >= 0; i--) {
-        const day = addDays(yesterday, -i);
-        if (i > 6 && old[day] !== undefined) {
-            days[day] = old[day];
-            continue;
-        }
-        const n = await count(day);
-        if (n === null) {
-            failed++;
-            if (old[day] !== undefined) days[day] = old[day];
-        } else {
-            days[day] = n;
-            fetched++;
-        }
-        await sleep(220);
+    for (const d of window) {
+        if (d >= first && (d >= since || old[d] === undefined)) days[d] = counts[d] || 0;
+        else if (old[d] !== undefined) days[d] = old[d];
     }
 
     fs.mkdirSync(path.dirname(FILE), { recursive: true });
     fs.writeFileSync(FILE, JSON.stringify({ updated: new Date().toISOString(), tz: TZ, days }) + '\n');
-    console.log(`${FILE}: ${Object.keys(days).length} días, ${fetched} pedidos, ${failed} fallidos`);
-    if (failed > DAYS / 2) process.exit(1);
+    console.log(`${FILE}: ${Object.keys(days).length} días, pedidos desde ${first}, ListenBrainz tiene datos desde ${since}`);
 }
 
-if (require.main === module) main();
-else module.exports = { midnight };
+if (require.main === module) main().catch((e) => { console.error(e.message); process.exitCode = 1; });
+else module.exports = { midnight, tally };

@@ -1,10 +1,10 @@
-// CarlOS: racha, Last.fm (ahora suena + top artistas + preview) y Letterboxd.
+// CarlOS: racha, ListenBrainz (ahora suena + top artistas + preview) y Letterboxd.
 (() => {
     'use strict';
 
-    const USER = 'sobaco27';
-    const KEY = 'c34e2201253c0fb7ff1d0b56101b4391';
-    const PROFILE = `https://www.last.fm/user/${USER}`;
+    // ListenBrainz: la lectura es pública y no lleva token, así que aquí no hay ninguna clave
+    const USER = 'carmoran';
+    const PROFILE = `https://listenbrainz.org/user/${USER}/`;
     const BOXD = 'https://boxd.it/9uosP';
     const $ = (id) => document.getElementById(id);
     const h = (tag, props, ...kids) => {
@@ -22,14 +22,29 @@
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now());
     $('streak').textContent = Math.round((Date.parse(today) - Date.parse('2023-12-09')) / 864e5);
 
-    // Last.fm. A veces responde 200 con { error, message }: eso también es un fallo.
-    const api = (method, extra) =>
-        fetch(`https://ws.audioscrobbler.com/2.0/?method=${method}&user=${USER}&api_key=${KEY}&format=json${extra}`)
-            .then((r) => r.json())
-            .then((d) => {
-                if (d.error) throw new Error(d.message);
-                return d;
-            });
+    const api = (path) =>
+        fetch(`https://api.listenbrainz.org/1/user/${USER}/${path}`).then((r) => {
+            if (!r.ok) throw new Error('ListenBrainz ' + r.status);
+            return r.json();
+        });
+    // Escuchas desde un instante (segundos UNIX), de la más nueva a la más vieja, en páginas de 1000
+    const listensSince = async (from) => {
+        const out = [];
+        let max = Math.ceil(Date.now() / 1000) + 1;
+        for (let page = 0; page < 5; page++) { // tope de 5000 escuchas por si la API no corta
+            const ls = (await api(`listens?count=1000&max_ts=${max}`))?.payload?.listens || [];
+            out.push(...ls.filter((l) => l.listened_at >= from));
+            if (ls.length < 1000 || ls.at(-1).listened_at < from) break;
+            max = ls.at(-1).listened_at;
+        }
+        return out;
+    };
+    // Búsqueda en iTunes por canción: sirve para la preview y, si MusicBrainz no tiene el disco, para la carátula
+    const itunesCache = {};
+    const itunes = (term) => (itunesCache[term] ??= fetch('https://itunes.apple.com/search?' + new URLSearchParams({ term, entity: 'song', limit: '1' }))
+        .then((r) => r.json())
+        .then((d) => d?.results?.[0] || null)
+        .catch(() => null));
     const rtf = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
     const ago = (uts) => {
         if (!uts) return 'hace un momento';
@@ -128,35 +143,50 @@
     };
 
     let track = null;
-    api('user.getrecenttracks', '&limit=1').then((d) => {
-        const t = [].concat(d?.recenttracks?.track || [])[0];
-        if (!t) throw new Error('Sin escuchas');
-        track = { name: t.name, artist: t.artist?.['#text'] || '' };
-        const img = (t.image || []).find((i) => i.size === 'extralarge')?.['#text'];
-        $('np-when').textContent = t['@attr']?.nowplaying ? '● Sonando ahora' : 'Escuchado ' + ago(t.date?.uts);
-        Object.assign($('np-title'), { textContent: track.name, href: safe(t.url, PROFILE) });
+    // Lo que suena ahora (Spotify lo manda al momento); si no suena nada, la última escucha guardada
+    Promise.all([api('playing-now'), api('listens?count=1')]).then(async ([now, last]) => {
+        const l = now?.payload?.listens?.[0] || last?.payload?.listens?.[0];
+        if (!l) throw new Error('Sin escuchas');
+        const tm = l.track_metadata;
+        const mb = tm.mbid_mapping;
+        track = { name: tm.track_name, artist: tm.artist_name };
+        $('np-when').textContent = l.playing_now ? '● Sonando ahora' : 'Escuchado ' + ago(l.listened_at);
+        Object.assign($('np-title'), { textContent: track.name, href: safe(tm.additional_info?.origin_url, PROFILE) });
         $('np-artist').textContent = track.artist;
+        // Carátula del Cover Art Archive si ListenBrainz enlazó el disco; si no, la de iTunes
+        const img = mb?.caa_release_mbid && mb.caa_id
+            ? `https://coverartarchive.org/release/${encodeURIComponent(mb.caa_release_mbid)}/${encodeURIComponent(mb.caa_id)}-500.jpg`
+            : (await itunes(`${track.artist} ${track.name}`))?.artworkUrl100?.replace('100x100bb', '600x600bb');
         if (img && safe(img, '')) showCover(img);
     }).catch(() => {
-        $('np-when').textContent = 'Last.fm no responde';
-        $('np-title').textContent = 'Ver el perfil en Last.fm';
+        $('np-when').textContent = 'ListenBrainz no responde';
+        $('np-title').textContent = 'Ver el perfil en ListenBrainz';
         $('np-artist').textContent = '';
         $('cover-btn').hidden = true;
     });
 
-    api('user.gettopartists', '&period=7day&limit=5').then((d) => {
-        const artists = d?.topartists?.artist || [];
+    // Top de artistas de los últimos 7 días, contado aquí: las estadísticas de ListenBrainz tardan días en salir
+    listensSince(Math.floor(Date.now() / 1000) - 7 * 86400).then((ls) => {
+        const byName = new Map();
+        for (const { track_metadata: tm } of ls) {
+            const a = tm.mbid_mapping?.artists?.[0];
+            const name = a?.artist_credit_name || tm.additional_info?.artist_names?.[0] || tm.artist_name;
+            const e = byName.get(name) || byName.set(name, { name, count: 0 }).get(name);
+            e.count++;
+            e.mbid ??= a?.artist_mbid;
+        }
+        const artists = [...byName.values()].sort((a, b) => b.count - a.count).slice(0, 5);
         $('top-list').replaceChildren(...(artists.length
             ? artists.map((a, i) =>
                 h('li', {},
-                    h('a', { className: 'row', href: safe(a.url, PROFILE), target: '_blank', rel: 'noopener' },
+                    h('a', { className: 'row', href: a.mbid ? `https://listenbrainz.org/artist/${encodeURIComponent(a.mbid)}/` : PROFILE, target: '_blank', rel: 'noopener' },
                         h('span', {},
                             h('span', { className: 'rk', ariaHidden: 'true', textContent: i + 1 }),
                             h('span', { className: 'nm', textContent: a.name })),
-                        h('span', { className: 'pl', textContent: a.playcount }, h('span', { className: 'sr', textContent: ' escuchas' })))))
+                        h('span', { className: 'pl', textContent: a.count }, h('span', { className: 'sr', textContent: ' escuchas' })))))
             : [h('li', { className: 'empty', textContent: 'Nada esta semana' })]));
     }).catch(() => {
-        $('top-list').replaceChildren(h('li', { className: 'empty', textContent: 'Last.fm no responde' }));
+        $('top-list').replaceChildren(h('li', { className: 'empty', textContent: 'ListenBrainz no responde' }));
     });
 
     // Preview de 30 s vía iTunes; si no hay, búsqueda en YouTube
@@ -180,9 +210,7 @@
         setState('loading');
         const term = `${track.artist} ${track.name}`;
         try {
-            const q = new URLSearchParams({ term, entity: 'song', limit: '1' });
-            const d = await fetch('https://itunes.apple.com/search?' + q).then((r) => r.json());
-            const url = safe(d?.results?.[0]?.previewUrl, '');
+            const url = safe((await itunes(term))?.previewUrl, '');
             if (!url) throw new Error('Sin preview');
             if (!audio) {
                 audio = new Audio();
