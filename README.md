@@ -1,7 +1,7 @@
 # :trollface: CarlOS ![GitHub last commit](https://img.shields.io/github/last-commit/carmoran0/carmoran0.github.io)
 ## Estructura del proyecto
 
-La web está en [carmoran.dev](https://carmoran.dev) (ver `CNAME`). La versión anterior está archivada en `v1/` y la primera en `legacy/`.
+La web está en [carmoran.com](https://carmoran.com) (ver `CNAME`). La versión anterior está archivada en `v1/` y la primera en `legacy/`.
 
 
 Raíz del repositorio
@@ -62,5 +62,5 @@ Notas rápidas
 - Cada página lleva speculation rules: Chrome y Edge precargan el HTML de los enlaces internos al pasar el ratón (prefetch, no prerender: no se ejecuta nada ni cuenta visitas). `v1/` y `legacy/` quedan fuera.
 - La ficha de la Estantería es un `<dialog>` modal: el navegador se encarga del foco, de Esc y de dejar inerte lo de detrás.
 - Los commits de las Actions llevan «(autogenerado)» en el mensaje y los firma `github-actions[bot]`. El pie de la portada pide a GitHub solo los de `carmoran0` para mostrar el último cambio hecho a mano.
-- La analítica es Umami, cargada en la portada, las subpáginas y el 404. Solo cuenta en `carmoran.dev` (`data-domains`), así las pruebas en local no ensucian las estadísticas.
+- La analítica es Umami, cargada en la portada, las subpáginas y el 404. Solo cuenta en `carmoran.com` (`data-domains`), así las pruebas en local no ensucian las estadísticas.
 - Para desarrollo local, servir con un servidor estático (por ejemplo `npx serve`). Las rutas absolutas como `/assets/…` no funcionan abriendo `index.html` directamente.
