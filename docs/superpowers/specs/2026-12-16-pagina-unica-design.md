@@ -88,7 +88,12 @@ Igual que ahora (ahora suena, preview de 30 s, top 5 semanal, mapa de escuchas).
 
 - Una foto grande (3:2), debajo la frase en Instrument Serif (~1.6rem), una línea pequeña en mono con lugar · mes, y una fila de miniaturas (la activa con contorno `--accent`). Al pulsar una miniatura cambia la foto grande y su frase. Contador «3 / 12» en la cabecera.
 - Accesible: cada miniatura es un `<button>` con `aria-label` = la frase; la foto grande lleva `alt` (descripción) aparte de la frase.
-- **Origen de las fotos: pendiente de decidir** (ver abajo). Mientras no haya fotos, la sección no se muestra y Últimas pelis sube al principio de la columna derecha.
+- **Origen: archivos en el repo + JSON** (decidido por Carlos; se descartó Pixelfed porque reduce a 1920×1080 / 1080×1350 y recomprime a calidad 80).
+  - Carpeta `fotos/`, con `fotos/fotos.json`: un array, de la más reciente a la más antigua, de objetos `{ "archivo", "frase", "alt", "lugar", "fecha" }` (`fecha` en `AAAA-MM`). Mismo estilo que `estanteria/libros.json`.
+  - Foto grande: WebP de unos 2000 px en el lado largo, calidad alta (~85). Solo se descarga la que está activa; la siguiente se puede precargar al pasar el ratón por su miniatura.
+  - Miniaturas: un archivo aparte por foto, de unos 120 px y ≤ 15 KB, para no bajar todas las grandes. *Queda para quien lo construya* cómo se generan (un script en `developer/` sin dependencias nuevas, o exportarlas a mano), siempre que añadir una foto siga siendo: soltar el archivo + una entrada en el JSON (+ la miniatura, si es a mano).
+  - Las fotos se sirven con `width`/`height` para que la página no salte.
+- Mientras `fotos.json` esté vacío, la sección no se muestra y Últimas pelis sube al principio de la columna derecha.
 
 ### Últimas pelis
 
@@ -125,7 +130,7 @@ Del `data/letterboxd.xml` (ya tiene 50 entradas): **12** carteles, 6 por fila, e
 
 ## Pendiente de Carlos
 
-1. **De dónde salen las fotos.** Recomendación: archivos en el repo (`fotos/`, reducidos a ~1600 px en WebP) + `fotos/fotos.json` con `archivo`, `frase`, `alt`, `lugar`, `fecha`, como `libros.json`. Sin dependencias y con control total del orden y la frase. Alternativa: una cuenta de Pixelfed (libre, con RSS), donde subir la foto con la frase ya la publica en la web.
+1. ~~De dónde salen las fotos~~ → decidido: repo + JSON (ver Fotos). Faltan las fotos en sí y sus frases.
 2. **La frase de entrada de Cosillas que uso.**
 3. **La línea del pie sobre privacidad** («Sin Google…»): Umami cuenta visitas sin cookies. O se explica así o se quita.
 4. La agenda deja claro que Carlos vive en Zaragoza. Antes se quitaron datos personales del repo (commit `6a6cb0f`), así que hay que confirmarlo.
