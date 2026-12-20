@@ -31,6 +31,7 @@
 <script defer src="/assets/theme.js"></script>
 <script defer src="/assets/main.js"></script>
 <script defer src="/assets/fotos.js"></script>
+<script defer src="/assets/agenda.js"></script>
 <link rel="stylesheet" href="/assets/base.css">
 <style>
 /* --accent cambia con la portada que suena (main.js); registrado para que la transición sea suave */
@@ -137,6 +138,30 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
 @media (max-width:43.75em){#posters{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .poster{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;background:var(--ph);border:1px solid var(--ink)}
 .stars{font-size:.6875rem}
+
+/* Agenda */
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 12px;padding-top:8px}
+.cartel{position:relative;display:flex;flex-direction:column;gap:5px;transform:rotate(var(--r,0deg))}
+.cartel:hover{text-decoration:none}
+.cartel:focus-visible{outline-offset:4px} /* el contorno gira con el cartel */
+.cartel img,.cartel .sin{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--ink);background:var(--ph)}
+.cartel .sin{background:var(--sep);padding:10px;font-family:'Instrument Serif',serif;font-size:1.25rem;line-height:1.05;overflow:hidden}
+.cartel .d{position:absolute;top:-9px;left:-5px;z-index:1;display:flex;flex-direction:column;align-items:flex-start;background:var(--ink);color:var(--paper);padding:3px 6px 4px;line-height:1}
+.cartel .d b{font-family:'Instrument Serif',serif;font-weight:400;font-size:1.375rem}
+.cartel .d span{font:500 .625rem 'IBM Plex Mono',monospace;letter-spacing:.02em}
+.cartel.today .d{background:var(--accent)}
+.cartel p{font-size:.75rem;line-height:1.2}
+.cartel p small{display:block;color:var(--muted)}
+.more{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px;padding-top:10px;border-top:1px dotted var(--dot);font-size:.8125rem}
+.more b{font:500 .75rem 'IBM Plex Mono',monospace;margin-right:5px}
+.more .solo-movil{display:none}
+.agenda-aviso{font-size:.8125rem}
+.agenda-aviso a{text-decoration:underline;text-decoration-color:var(--uline);text-underline-offset:3px}
+@media (max-width:43.75em){
+  .wall{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wall .cartel:nth-child(n+5){display:none}
+  .more .solo-movil{display:inline}
+}
 
 /* Fotos */
 .ph{display:flex;flex-direction:column;gap:10px}
