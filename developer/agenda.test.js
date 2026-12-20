@@ -48,3 +48,12 @@ test('descarta los ya terminados y lista vacía si no hay', () => {
     assert.deepEqual(agenda([ev({ start_datetime: s('2026-12-16T10:00:00Z'), end_datetime: s('2026-12-16T12:00:00Z') })], now), { carteles: [], mas: [] });
     assert.deepEqual(agenda([], now), { carteles: [], mas: [] });
 });
+test('sin end_datetime (ausente o null) no revienta', () => {
+    const base = { title: 'a', slug: 's', start_datetime: s('2026-12-17T18:00:00Z'), media: [] };
+    const now = Date.parse('2026-12-10T10:00:00Z');
+    for (const e of [base, { ...base, end_datetime: null }]) {
+        const r = agenda([e], now);
+        assert.equal(r.carteles.length, 1);
+        assert.equal(r.carteles[0].dia, 17);
+    }
+});

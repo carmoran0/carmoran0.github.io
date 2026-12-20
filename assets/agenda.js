@@ -18,15 +18,15 @@
             .sort((a, b) => a.start_datetime - b.start_datetime)
             .map((e) => {
                 const ini = partes(e.start_datetime * 1000);
-                const enCurso = !!e.multidate && e.start_datetime * 1000 <= now && now < e.end_datetime * 1000;
-                const fin = partes(e.end_datetime * 1000);
+                const end = (e.end_datetime ?? e.start_datetime) * 1000;
+                const enCurso = !!e.multidate && e.start_datetime * 1000 <= now && now < end;
                 const semana = semanaDe(ini);
                 return {
                     titulo: e.title,
                     sitio: e.place?.name ?? '',
                     url: `${BASE}event/${encodeURIComponent(e.slug)}`,
                     img: e.media?.[0]?.url ? `${BASE}media/thumb/${encodeURIComponent(e.media[0].url)}` : null,
-                    dia: Number(enCurso ? fin.day : ini.day),
+                    dia: Number(enCurso ? partes(end).day : ini.day),
                     semana,
                     arriba: enCurso ? 'HASTA' : `${semana} ${ini.hour}:${ini.minute}`,
                     enCurso,
@@ -78,7 +78,7 @@
     fetch(BASE + 'api/events')
         .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then((json) => {
-            const { carteles, mas } = agenda(json, Date.now());
+            const { carteles, mas } = agenda(Array.isArray(json) ? json : [], Date.now());
             if (!carteles.length) return aviso('No hay nada a la vista. Mira en ');
             sec.append(h('div', { className: 'wall' }, ...carteles.map(cartel)));
             if (mas.length) {
