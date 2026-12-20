@@ -58,7 +58,7 @@ Directorios principales
 	- `update-letterboxd.yml` — Diaria: descarga el RSS de Letterboxd.
 	- Las dos hacen el commit con `git` a mano, sin Actions de terceros, y hacen `pull --rebase` antes de empujar. El cron va en minutos raros: a las horas en punto GitHub va saturado y las retrasa horas.
 
-- `en/`, `es/` — Redirecciones a `/` de las URLs antiguas. Las redirecciones (`en/`, `es/`, `uso/`, `estanteria/`) llevan `noindex` y no llevan `canonical`: los dos juntos mandan señales contradictorias.
+- `en/`, `es/` — Redirecciones a `/` de las URLs antiguas. Las redirecciones llevan `noindex`. `uso/` y `estanteria/` no llevan `canonical` (junto a `noindex` manda señales contradictorias); `en/` y `es/` sí lo conservan.
 
 - `v1/` — Versión anterior de la web, archivada. Tiene sus propios `css/`, `js/` e `images/`.
 
