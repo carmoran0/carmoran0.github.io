@@ -1,7 +1,7 @@
 // Estantería: lee /estanteria/libros.json y completa lo que falte con Open Library.
 // Campos de cada libro: title (obligatorio), author, pages, year, date ('AAAA' | 'AAAA-MM'),
 // rating (0–5, admite .5), review, color (0–8), cover (id de Open Library), reading (true),
-// pending (true: va a la pila «Por leer»), slug (enlace directo /estanteria/#slug; por defecto sale del título)
+// pending (true: va a la pila «Por leer»), slug (enlace directo /#slug; por defecto sale del título)
 // y ol (clave de Open Library, '/works/…'; si el campo está, aunque sea null, no se consulta Open Library).
 (function () {
   const PALETTE = [
@@ -13,7 +13,9 @@
   const OL_CACHE = 'carlos-shelf-ol';
   const THIS_YEAR = new Date().getFullYear();
   // Reparto en baldas: ancho de la placa entre años, del sujetalibros y separación entre piezas. Alto máximo de una pila.
-  const SEP_W = 12, END_W = 25, GAP = 2, PILE_MAX = 192;
+  const SEP_W = 12, END_W = 25, GAP = 2, PILE_MAX = 126; // 126: lo que cabe en un hueco de 170 px con la etiqueta de la pila
+  // Los lomos se dibujan al 72 % de alto; el ancho no se toca (objetivo táctil, ver dims)
+  const SCALE_H = 0.72;
 
   const $ = id => document.getElementById(id);
   const h = (tag, props, ...kids) => {
@@ -54,7 +56,7 @@
   const dims = b => {
     const p = Math.max(1, +b.pages || 250);
     const j = hash(b.title || '') % 9 - 4;
-    const ht = Math.round(146 + Math.min(p, 1100) / 1100 * 66 + j);
+    const ht = Math.round((146 + Math.min(p, 1100) / 1100 * 66 + j) * SCALE_H);
     // Nunca menos de 24 px: es el mínimo de un objetivo táctil (WCAG 2.5.8)
     const w = Math.round(Math.min(62, Math.max(24, 14 + p * 0.042)));
     const [bg, fg] = PALETTE[colorIdx(b)];
@@ -109,8 +111,7 @@
     const pages = done.reduce((t, b) => t + (+b.pages || 0), 0);
     const rated = done.filter(b => +b.rating > 0);
     const avg = rated.length ? comma((rated.reduce((t, b) => t + +b.rating, 0) / rated.length).toFixed(1)) : '—';
-    $('stats').replaceChildren(...[[done.length, 'leídos'], [pages.toLocaleString('es-ES'), 'páginas'], [avg, 'nota media']]
-      .map(([v, k]) => h('div', null, h('b', null, String(v)), h('span', null, k))));
+    $('stats').textContent = `${done.length} leídos · ${pages.toLocaleString('es-ES')} págs · nota ${avg}`;
 
     for (const btn of $('sorts').querySelectorAll('button')) btn.setAttribute('aria-pressed', btn.dataset.k === sort);
 
@@ -191,7 +192,7 @@
     if (sel != null) renderCard();
   }
 
-  // Enlace directo: /estanteria/#slug. replaceState no crea entradas en el historial.
+  // Enlace directo: /#slug (otros anclajes de la portada, como #estanteria, no son ningún libro y se ignoran). replaceState no crea entradas en el historial.
   const setHash = id => {
     try { history.replaceState(history.state, '', location.pathname + location.search + (id != null ? '#' + SLUGS[id] : '')); } catch (e) {}
   };

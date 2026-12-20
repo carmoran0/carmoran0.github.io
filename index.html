@@ -32,7 +32,9 @@
 <script defer src="/assets/main.js"></script>
 <script defer src="/assets/fotos.js"></script>
 <script defer src="/assets/agenda.js"></script>
+<script defer src="/estanteria/estanteria.js"></script>
 <link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/estanteria/estanteria.css">
 <style>
 /* --accent cambia con la portada que suena (main.js); registrado para que la transición sea suave */
 @property --accent{syntax:'<color>';inherits:true;initial-value:#8a47c0}
@@ -274,7 +276,19 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
           </div>
         </section>
         <section class="pad" id="estanteria" aria-labelledby="estanteria-t">
-          <div class="sh"><h2 id="estanteria-t">Estantería</h2></div>
+          <div class="sh"><h2 id="estanteria-t">Estantería</h2><span id="stats" class="js-only"></span></div>
+          <noscript><p class="nojs">La estantería necesita JavaScript. La lista está en <a href="/estanteria/libros.json">libros.json</a>.</p></noscript>
+          <div class="mueble js-only">
+            <div class="marco">
+              <div id="fondo"></div>
+              <div class="zocalo" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="ctl js-only">
+            <button id="reading" type="button" hidden>● Leyendo ahora: <span>&nbsp;</span></button>
+            <div class="sorts" id="sorts"><span>Ordenar</span><button type="button" data-k="fecha" aria-pressed="true">Fecha</button><button type="button" data-k="autor" aria-pressed="false">Autor</button><button type="button" data-k="tamano" aria-pressed="false">Tamaño</button><button type="button" data-k="nota" aria-pressed="false">Nota</button><button type="button" data-k="color" aria-pressed="false">Color</button></div>
+          </div>
+          <p class="pie">Datos y portadas: <a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a></p>
         </section>
       </div>
     </div>
@@ -285,5 +299,6 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
     </footer>
   </main>
 </div>
+<dialog id="ficha" class="dlg" closedby="any"></dialog>
 </body>
 </html>
