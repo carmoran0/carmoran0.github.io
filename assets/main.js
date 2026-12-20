@@ -350,7 +350,6 @@
                 h('span', { className: 'stars', ariaHidden: 'true', textContent: stars || ' ' }),
                 rating ? h('span', { className: 'sr', textContent: `, ${comma(rating)} de 5` }) : '');
         }));
-        fitPosters();
     }).catch(() => {});
 
     // Pie: «Actualizada hace X», con el último commit hecho a mano.
