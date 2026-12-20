@@ -42,9 +42,11 @@
             return b;
         });
 
+        const fig = h('figure', {}, img);
         const show = (i) => {
             const f = fotos[i];
             img.src = safe(f.archivo, '/fotos/');
+            fig.style.setProperty('--foto', `url("${img.src}")`); // misma URL que la nítida: no baja nada más
             img.alt = f.alt || '';
             frase.textContent = f.frase || '';
             frase.hidden = !f.frase;
@@ -57,7 +59,7 @@
 
         sec.querySelector('.sh').append(cuenta);
         sec.append(h('div', { className: 'ph' },
-            h('figure', {}, img), frase, meta, h('div', { className: 'thumbs' }, ...botones)));
+            fig, frase, meta, h('div', { className: 'thumbs' }, ...botones)));
         show(0);
         sec.hidden = false;
     })();
