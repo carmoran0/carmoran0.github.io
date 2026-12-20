@@ -22,11 +22,18 @@
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now());
     $('streak').textContent = Math.round((Date.parse(today) - Date.parse('2023-12-09')) / 864e5);
 
-    const api = (path) =>
-        fetch(`https://api.listenbrainz.org/1/user/${USER}/${path}`).then((r) => {
-            if (!r.ok) throw new Error('ListenBrainz ' + r.status);
-            return r.json();
-        });
+    // ListenBrainz a veces corta la conexión o da 5xx sueltos: hasta 3 intentos (esperas de 1 y 2 s,
+    // o lo que diga X-RateLimit-Reset-In si es un 429). Otros 4xx no se arreglan reintentando.
+    const api = async (path) => {
+        for (let i = 0; ; i++) {
+            let r = null;
+            try { r = await fetch(`https://api.listenbrainz.org/1/user/${USER}/${path}`); } catch (e) {}
+            if (r?.ok) return r.json();
+            if (i === 2 || (r && r.status !== 429 && r.status < 500)) throw new Error('ListenBrainz ' + (r ? r.status : 'sin conexión'));
+            const wait = r?.status === 429 ? (+r.headers.get('X-RateLimit-Reset-In') || 2) * 1000 : 1000 * 2 ** i;
+            await new Promise((ok) => setTimeout(ok, wait));
+        }
+    };
     // Escuchas desde un instante (segundos UNIX), de la más nueva a la más vieja, en páginas de 1000
     const listensSince = async (from) => {
         const out = [];
@@ -144,7 +151,8 @@
 
     let track = null;
     // Lo que suena ahora (Spotify lo manda al momento); si no suena nada, la última escucha guardada
-    Promise.all([api('playing-now'), api('listens?count=1')]).then(async ([now, last]) => {
+    // Si falla playing-now, basta con la última escucha
+    Promise.all([api('playing-now').catch(() => null), api('listens?count=1')]).then(async ([now, last]) => {
         const l = now?.payload?.listens?.[0] || last?.payload?.listens?.[0];
         if (!l) throw new Error('Sin escuchas');
         const tm = l.track_metadata;
