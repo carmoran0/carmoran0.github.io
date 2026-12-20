@@ -6,7 +6,7 @@ La web está en [carmoran.com](https://carmoran.com) (ver `CNAME`). La versión 
 
 Raíz del repositorio
 
-- `index.html` — Página única en dos columnas. Izquierda: música (ListenBrainz y mapa de escuchas), «Pasa en Zaragoza» (agenda) y «Cosillas que uso». Derecha: fotos, últimas pelis (Letterboxd) y estantería. Además, racha y contacto. En móvil las columnas se apilan en ese orden. El marcado y el `<style>` van en el propio fichero.
+- `index.html` — Página única en dos columnas. Izquierda: música (ListenBrainz y mapa de escuchas), «Pasa en Zaragoza» (agenda) y «Cosillas que uso». Derecha: últimas pelis (Letterboxd), fotos y estantería. Además, racha y contacto. En móvil las columnas se apilan en ese orden. El marcado y el `<style>` van en el propio fichero.
 - `404.html` — Página de error 404. Usa `data/v1.json` para buscar la ruta en `v1/`.
 - `CNAME` — Dominio de GitHub Pages.
 - `robots.txt` — Solo bloquea `v1/` y `legacy/`. Las páginas actuales llevan `<meta name="robots" content="noindex">`: los buscadores las leen y no las indexan, y los bots de vista previa (X, LinkedIn, Slack) ven la tarjeta.
