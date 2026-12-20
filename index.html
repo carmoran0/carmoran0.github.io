@@ -30,6 +30,7 @@
 <script async src="https://cloud.umami.is/script.js" data-website-id="c7c169d5-4f36-465d-8456-98f4ab76bbaa" data-domains="carmoran.com"></script>
 <script defer src="/assets/theme.js"></script>
 <script defer src="/assets/main.js"></script>
+<script defer src="/assets/fotos.js"></script>
 <link rel="stylesheet" href="/assets/base.css">
 <style>
 /* --accent cambia con la portada que suena (main.js); registrado para que la transición sea suave */
@@ -136,6 +137,17 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
 @media (max-width:43.75em){#posters{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .poster{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;background:var(--ph);border:1px solid var(--ink)}
 .stars{font-size:.6875rem}
+
+/* Fotos */
+.ph{display:flex;flex-direction:column;gap:10px}
+.ph figure{margin:0;aspect-ratio:3/2;background:var(--ph);position:relative}
+.ph figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain} /* absoluta: si no, la vertical estira la caja */
+.foto-frase{font-family:'Instrument Serif',serif;font-size:1.625rem;line-height:1.05}
+.foto-meta,.foto-cuenta{font-family:'IBM Plex Mono',monospace;font-size:.6875rem;color:var(--muted)}
+.thumbs{display:flex;flex-wrap:wrap;gap:5px}
+.thumbs button{width:40px;height:40px;padding:0;border:0;background:var(--ph);cursor:pointer}
+.thumbs img{display:block;width:100%;height:100%;object-fit:cover}
+.thumbs button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
 
 /* Pie */
 .foot>span{display:flex;flex-wrap:wrap;gap:12px}
