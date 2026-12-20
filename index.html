@@ -176,6 +176,19 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
 .thumbs img{display:block;width:100%;height:100%;object-fit:cover}
 .thumbs button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
 
+/* Cosillas que uso */
+.uso-intro{font-family:'Instrument Serif',serif;font-size:1.25rem;line-height:1.1;margin-bottom:10px}
+.uso{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.uso h3{font-weight:400;font-size:.8125rem;color:var(--muted);margin-bottom:2px}
+.uso ul{list-style:none}
+.u{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;padding:5px 0;border-bottom:1px dotted var(--dot);font-size:.875rem}
+.u-n{min-width:0}
+.u-c{flex-shrink:0;font:.6875rem 'IBM Plex Mono',monospace;color:var(--muted);text-align:right}
+.u small{flex-basis:100%;font-size:.75rem;color:var(--muted)}
+.uso a{text-decoration:underline;text-decoration-color:var(--uline);text-underline-offset:3px}
+.uso a:hover{text-decoration-color:var(--accent)}
+@media (max-width:43.75em){.uso{grid-template-columns:1fr}}
+
 /* Pie */
 .foot>span{display:flex;flex-wrap:wrap;gap:12px}
 .foot [hidden]{display:none}
@@ -252,6 +265,37 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
         </section>
         <section class="pad" id="uso" aria-labelledby="uso-t">
           <div class="sh"><h2 id="uso-t">Cosillas que uso</h2></div>
+          <p class="uso-intro">[Frase de Carlos]</p>
+          <!-- Pendiente: la escribe Carlos (spec, «Pendiente de Carlos» 2) -->
+          <div class="uso">
+            <div>
+              <h3>Software</h3>
+              <ul>
+              <li class="u"><span class="u-n">LibreWolf + Firefox</span><span class="u-c">Navegador</span><small>Chromium si toca. Fennec en móvil</small></li>
+              <li class="u"><span class="u-n">Proton Mail + Tuta</span><span class="u-c">Correo</span></li>
+              <li class="u"><span class="u-n">Qwant</span><span class="u-c">Buscador</span></li>
+              <li class="u"><span class="u-n">qBittorrent</span><span class="u-c">Torrent</span><small>Si eres principiante, te recomiendo probar <a href="https://torlink.bairon.dev/get-started" target="_blank" rel="noopener">TorLink</a></small></li>
+              <li class="u"><span class="u-n">Windows + <a href="https://bazzite.gg/" target="_blank" rel="noopener">Bazzite</a></span><span class="u-c">OS</span><small>Windows limpiado con <a href="https://github.com/ravendevteam/talon" target="_blank" rel="noopener">Talon</a></small></li>
+              <li class="u"><span class="u-n">GrapheneOS</span><span class="u-c">Android</span></li>
+              <li class="u"><span class="u-n"><a href="https://github.com/readest/readest" target="_blank" rel="noopener">Readest</a></span><span class="u-c">Para leer</span></li>
+              <li class="u"><span class="u-n"><a href="https://github.com/yuliskov/SmartTube" target="_blank" rel="noopener">SmartTube</a></span><span class="u-c">YouTube</span><small>En Android TV; extensiones en PC</small></li>
+              <li class="u"><span class="u-n">Comaps</span><span class="u-c">Mapas</span><small>OpenStreetMap, sin buses ni tranvía</small></li>
+              <li class="u"><span class="u-n"><a href="https://www.sumatrapdfreader.org/free-pdf-reader.html" target="_blank" rel="noopener">Sumatra PDF</a></span><span class="u-c">Lector PDF</span></li>
+              <li class="u"><span class="u-n">Morphe</span><span class="u-c">Parches Android</span></li>
+              </ul>
+            </div>
+            <div>
+              <h3>Webs guays</h3>
+              <ul>
+              <li class="u"><span class="u-n"><a href="https://fitgirl-repacks.site/" target="_blank" rel="noopener">FitGirl</a> / <a href="https://dodi-repacks.site/" target="_blank" rel="noopener">Dodi</a></span><span class="u-c">Juegos</span><small>Repacks</small></li>
+              <li class="u"><span class="u-n"><a href="https://github.com/massgravel/Microsoft-Activation-Scripts" target="_blank" rel="noopener">MAS</a></span><span class="u-c">Activar Windows</span><small>También Office</small></li>
+              <li class="u"><span class="u-n"><a href="https://github.com/acidicoala/SmokeAPI" target="_blank" rel="noopener">SmokeAPI</a></span><span class="u-c">DLC de Steam</span><small>Con <a href="https://cs.rin.ru/forum/" target="_blank" rel="noopener">cs.rin.ru</a></small></li>
+              <li class="u"><span class="u-n"><a href="https://online-fix.me/" target="_blank" rel="noopener">Online-Fix</a></span><span class="u-c">Juegos online</span></li>
+              <li class="u"><span class="u-n">The Pirate Bay</span><span class="u-c">Pelis / software</span><small>Más <a href="https://github.com/qbittorrent/search-plugins/wiki/Unofficial-search-plugins" target="_blank" rel="noopener">plugins de búsqueda de qBittorrent</a></small></li>
+              <li class="u"><span class="u-n"><a href="https://fmhy.net/" target="_blank" rel="noopener">fmhy.net</a></span><span class="u-c">Mención honorable</span></li>
+              </ul>
+            </div>
+          </div>
         </section>
       </div>
       <div class="col">
