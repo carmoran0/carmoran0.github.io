@@ -43,6 +43,12 @@ test('8 carteles; «Y además» con 5–8 solo en móvil y 9–12 siempre', () =
     assert.ok(mas.slice(4).every((m) => !m.soloMovil));
     assert.ok(carteles.every((c) => !c.soloMovil));
 });
+test('con 6 eventos «Y además» son solo móvil', () => {
+    const evs = Array.from({ length: 6 }, (_, i) => ev({ slug: 'e' + i, start_datetime: s('2026-12-17T10:00:00Z') + i * 3600, end_datetime: s('2026-12-20T10:00:00Z') }));
+    const { mas } = agenda(evs, Date.parse('2026-12-10T10:00:00Z'));
+    assert.equal(mas.length, 2);
+    assert.ok(mas.every((m) => m.soloMovil));
+});
 test('descarta los ya terminados y lista vacía si no hay', () => {
     const now = Date.parse('2026-12-17T12:00:00Z');
     assert.deepEqual(agenda([ev({ start_datetime: s('2026-12-16T10:00:00Z'), end_datetime: s('2026-12-16T12:00:00Z') })], now), { carteles: [], mas: [] });

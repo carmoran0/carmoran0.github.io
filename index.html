@@ -157,12 +157,14 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
 .more{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px;padding-top:10px;border-top:1px dotted var(--dot);font-size:.8125rem}
 .more b{font:500 .75rem 'IBM Plex Mono',monospace;margin-right:5px}
 .more .solo-movil{display:none}
+.more.solo-movil{display:none} /* todo es solo móvil: sin esto queda la raya y la etiqueta vacías */
 .agenda-aviso{font-size:.8125rem}
 .agenda-aviso a{text-decoration:underline;text-decoration-color:var(--uline);text-underline-offset:3px}
 @media (max-width:43.75em){
   .wall{grid-template-columns:repeat(2,minmax(0,1fr))}
   .wall .cartel:nth-child(n+5){display:none}
   .more .solo-movil{display:inline}
+  .more.solo-movil{display:flex}
 }
 
 /* Fotos */

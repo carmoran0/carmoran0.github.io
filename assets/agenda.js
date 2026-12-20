@@ -82,7 +82,7 @@
             if (!carteles.length) return aviso('No hay nada a la vista. Mira en ');
             sec.append(h('div', { className: 'wall' }, ...carteles.map(cartel)));
             if (mas.length) {
-                sec.append(h('p', { className: 'more' }, h('span', { className: 'label', textContent: 'Y además' }),
+                sec.append(h('p', { className: mas.every((m) => m.soloMovil) ? 'more solo-movil' : 'more' }, h('span', { className: 'label', textContent: 'Y además' }),
                     ...mas.map((m) => h('span', { className: m.soloMovil ? 'solo-movil' : '' },
                         h('b', { textContent: m.enCurso ? `HASTA ${m.dia}` : `${m.semana} ${m.dia}` }),
                         h('a', { href: safe(m.url, BASE), textContent: m.titulo, target: '_blank', rel: 'noopener' })))));
