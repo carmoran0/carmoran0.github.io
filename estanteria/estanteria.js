@@ -111,7 +111,7 @@
     const pages = done.reduce((t, b) => t + (+b.pages || 0), 0);
     const rated = done.filter(b => +b.rating > 0);
     const avg = rated.length ? comma((rated.reduce((t, b) => t + +b.rating, 0) / rated.length).toFixed(1)) : '—';
-    $('stats').textContent = `${done.length} leídos · ${pages.toLocaleString('es-ES')} págs · nota ${avg}`;
+    $('stats').textContent = `${done.length} leídos · ${pages.toLocaleString('es-ES')} páginas · nota ${avg}`;
 
     for (const btn of $('sorts').querySelectorAll('button')) btn.setAttribute('aria-pressed', btn.dataset.k === sort);
 

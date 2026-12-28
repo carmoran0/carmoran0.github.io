@@ -192,7 +192,7 @@
                             h('span', { className: 'rk', ariaHidden: 'true', textContent: i + 1 }),
                             h('span', { className: 'nm', textContent: a.name })),
                         h('span', { className: 'pl', textContent: a.count }, h('span', { className: 'sr', textContent: ' escuchas' })))))
-            : [h('li', { className: 'empty', textContent: 'Nada esta semana' })]));
+            : [h('li', { className: 'empty', textContent: 'Sin escuchas esta semana' })]));
     }).catch(() => {
         $('top-list').replaceChildren(h('li', { className: 'empty', textContent: 'ListenBrainz no responde' }));
     });
@@ -326,12 +326,12 @@
 
     // Letterboxd: copia local del RSS (la actualiza .github/workflows/update-letterboxd.yml)
     // El RSS trae el cartel a 600×900; Letterboxd sirve también 150, 230 y 300 de ancho,
-    // y con srcset el navegador elige según el tamaño al que se ve (de 56 a ~130 px).
+    // y con srcset el navegador elige según el tamaño al que se ve (de 56 a ~140 px).
     const SIZES = [[150, 225], [230, 345], [300, 450]];
     fetch('/data/letterboxd.xml').then((r) => r.text()).then((txt) => {
         const items = [...new DOMParser().parseFromString(txt, 'text/xml').querySelectorAll('item')]
             .filter((it) => it.getElementsByTagName('letterboxd:filmTitle').length)
-            .slice(0, 12);
+            .slice(0, 10);
         if (!items.length) return;
         $('posters').replaceChildren(...items.map((it) => {
             const get = (tag) => it.getElementsByTagName(tag)[0]?.textContent || '';

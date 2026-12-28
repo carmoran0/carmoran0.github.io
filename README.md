@@ -6,7 +6,7 @@ La web está en [carmoran.com](https://carmoran.com) (ver `CNAME`). La versión 
 
 Raíz del repositorio
 
-- `index.html` — Página única en dos columnas. Izquierda: música (ListenBrainz y mapa de escuchas), «Pasa en Zaragoza» (agenda) y «Cosillas que uso». Derecha: últimas pelis (Letterboxd), fotos y estantería. Además, racha y contacto. En móvil las columnas se apilan en ese orden. El marcado y el `<style>` van en el propio fichero.
+- `index.html` — Página única en dos columnas. Izquierda: música (ListenBrainz y mapa de escuchas), «Agenda de Zaragoza» y «Lo que uso». Derecha: últimas películas (Letterboxd), fotos y estantería. Además, racha y contacto. En móvil las columnas se apilan en ese orden. El marcado y el `<style>` van en el propio fichero.
 - `404.html` — Página de error 404. Usa `data/v1.json` para buscar la ruta en `v1/`.
 - `CNAME` — Dominio de GitHub Pages.
 - `robots.txt` — Solo bloquea `v1/` y `legacy/`. Las páginas actuales llevan `<meta name="robots" content="noindex">`: los buscadores las leen y no las indexan, y los bots de vista previa (X, LinkedIn, Slack) ven la tarjeta.
@@ -18,7 +18,7 @@ Directorios principales
 
 - `assets/` — Recursos compartidos por todas las páginas.
 	- `main.js` — Lógica de la portada: racha de Duolingo, ListenBrainz (ahora suena, top de artistas y preview de 30 s), acento de color sacado de la portada, mapa de escuchas del último año, feed de Letterboxd y pie «Actualizada hace X».
-	- `agenda.js` — «Pasa en Zaragoza»: pide los eventos a la API pública de Gancio de convoca.la (`https://zgz.convoca.la/api/events`, sin token) y los pinta como carteles con su fecha en hora de Madrid. Si la API falla o no hay eventos, deja una línea con enlace a convoca.la. La función pura `agenda()` se exporta para los tests.
+	- `agenda.js` — «Agenda de Zaragoza»: pide los eventos a la API pública de Gancio de convoca.la (`https://zgz.convoca.la/api/events`, sin token) y los pinta como carteles con su fecha en hora de Madrid. Si la API falla o no hay eventos, deja una línea con enlace a convoca.la. La función pura `agenda()` se exporta para los tests.
 	- `fotos.js` — Sección «Fotos»: una foto grande con su frase y miniaturas, a partir de `fotos/fotos.json`. Si el JSON no carga o está vacío, la sección sigue oculta.
 	- `theme.js` — Botón de modo claro/oscuro. Dos estados: seguir al sistema o fijar el contrario; si se vuelve a lo del sistema, se borra lo guardado.
 	- `base.css` — Fuentes, colores (`light-dark()`, siguen a `color-scheme`), marco, iconos (`.ico`: el SVG hace de máscara y toma el color del texto) y transiciones.
@@ -37,7 +37,7 @@ Directorios principales
 	- `mini/` — Miniaturas de 120×120, generadas con `developer/fotos.py`.
 	- Para añadir una foto: copiar el JPG a `fotos/`, ejecutar `python developer/fotos.py` y añadir su entrada a `fotos.json`.
 
-- `uso/` — `index.html` es solo una redirección a `/#uso`; «Cosillas que uso» está en la portada.
+- `uso/` — `index.html` es solo una redirección a `/#uso`; «Lo que uso» está en la portada.
 
 - `data/` — Datos de la web, la mayoría generados por las Actions.
 	- `scrobbles.json` — Escuchas por día del último año, para el mapa de escuchas.

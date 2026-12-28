@@ -7,7 +7,7 @@
 :where(#estanteria,.dlg) button{font:inherit;color:inherit}
 #estanteria a,.dlg a{text-decoration:underline;text-decoration-color:var(--uline);text-underline-offset:3px}
 #estanteria a:hover,.dlg a:hover{color:var(--accent);text-decoration-color:var(--accent)}
-#stats{font-family:'IBM Plex Mono',monospace;color:var(--muted)}
+#stats{color:var(--muted)}
 .nojs{font-size:.9375rem;color:var(--muted)}
 .pie{margin-top:8px;font-size:.75rem;color:var(--muted)}
 
@@ -80,17 +80,17 @@ button.lomo.sel{transform:translateY(-16px)}
 .dr .now{font-size:.8125rem;color:var(--accent)}
 .dr .todo{font-size:.8125rem;color:var(--muted)}
 .dr h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(2.125rem,4vw,2.875rem);line-height:.95;letter-spacing:-.02em;text-wrap:balance}
-.dr header>span:last-child{font-size:1rem;color:var(--muted)}
+.dr header>span:last-child{font-size:.9375rem;color:var(--muted)}
 .rate{display:flex;align-items:center;gap:8px}
 .dlg .stars{display:flex;gap:2px;font-size:1.5rem;line-height:1}
 .star{position:relative;display:inline-block;color:var(--dot)}
 .star span{position:absolute;left:0;top:0;overflow:hidden;color:var(--accent)}
-.rate>span:last-child{font-family:'IBM Plex Mono',monospace;font-size:.75rem;color:var(--muted)}
+.rate>span:last-child{font-size:.75rem;color:var(--muted)}
 .meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--sep)}
 .meta div{display:flex;flex-direction:column;gap:4px;padding:12px 0}
 .meta small{font-size:.75rem;color:var(--muted)}
 .meta b{font-family:'Instrument Serif',serif;font-weight:400;font-size:1.5rem;line-height:1}
-.review{font-size:1rem;line-height:1.55;white-space:pre-wrap;text-wrap:pretty}
+.review{font-size:.9375rem;line-height:1.55;white-space:pre-wrap;text-wrap:pretty}
 .acc{margin-top:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;font-size:.8125rem}
 .acc button{padding:0;border:0;background:transparent;letter-spacing:inherit;text-transform:inherit;text-decoration:underline;text-decoration-color:var(--uline);text-underline-offset:3px;cursor:pointer}
 .acc button:hover{color:var(--accent);text-decoration-color:var(--accent)}

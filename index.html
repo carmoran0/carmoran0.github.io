@@ -8,13 +8,13 @@
 <script>(function(d){d.classList.add('js');var t;try{t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('carlos-theme')}catch(e){}if(t==='dark'||t==='light'){d.dataset.theme=t;document.querySelector('meta[name=color-scheme]').content=t}})(document.documentElement)</script>
 <meta name="text-scale" content="scale">
 <title>CarlOS</title>
-<meta name="description" content="Carlos: lo que suena, lo que pasa en Zaragoza, fotos, pelis, libros y cosillas que uso.">
+<meta name="description" content="Carlos: la música que escucho, la agenda de Zaragoza, películas, fotos, libros y lo que uso.">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CarlOS">
 <meta property="og:locale" content="es_ES">
 <meta property="og:title" content="CarlOS">
-<meta property="og:description" content="Carlos: lo que suena, lo que pasa en Zaragoza, fotos, pelis, libros y cosillas que uso.">
+<meta property="og:description" content="Carlos: la música que escucho, la agenda de Zaragoza, películas, fotos, libros y lo que uso.">
 <meta property="og:url" content="https://carmoran.com/">
 <meta property="og:image" content="https://carmoran.com/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -75,7 +75,8 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
   .links .ico{width:20px;height:20px}
   .links span:not(.ico){max-width:100%}
 }
-@media (max-width:26.25em){.links a{padding-left:0;padding-right:0;font-size:.6875rem;letter-spacing:-.04em}} /* así cabe «SoundCloud» a 320 px */
+@media (max-width:26.25em){.links a{padding-left:0;padding-right:0;letter-spacing:-.04em}}
+@media (max-width:22em){.links a{font-size:.6875rem}} /* así cabe «SoundCloud» a 320 px */
 
 /* Actividad: dos columnas con una línea en medio; el hueco de 1px deja ver el fondo (--ink) */
 .act{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:1px;background:var(--ink)}
@@ -111,7 +112,7 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
 
 .top{display:flex;flex-direction:column;gap:8px;padding-top:clamp(16px,2vw,20px);padding-bottom:clamp(16px,2vw,20px)}
 #top-list{display:flex;flex-direction:column;gap:4px;list-style:none}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.9375rem;line-height:1.35;padding:4px 0;border-bottom:1px dotted var(--dot)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.9375rem;line-height:1.35;padding:4px 0;border-bottom:1px solid var(--sep)}
 .row>span:first-child{display:flex;align-items:baseline;gap:12px;min-width:0}
 .rk{font-family:'IBM Plex Mono',monospace;font-size:.75rem;color:var(--muted2);width:12px;flex-shrink:0}
 .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -131,31 +132,36 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
 #heat i[data-l="4"]{background:var(--accent)}
 #heat i.off{visibility:hidden}
 #heat i:hover,#heat i.on{outline:1.5px solid var(--ink);outline-offset:0}
-#heat-m{display:grid;grid-template-columns:repeat(var(--weeks,53),minmax(0,1fr));gap:2px;font-family:'IBM Plex Mono',monospace;font-size:.6875rem;color:var(--muted2);white-space:nowrap}
+#heat-m{display:grid;grid-template-columns:repeat(var(--weeks,53),minmax(0,1fr));gap:2px;font-size:.75rem;color:var(--muted2);white-space:nowrap}
 
-#posters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#posters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 #posters>*{display:flex;flex-direction:column;gap:4px}
 #posters a:hover{text-decoration:none}
 #posters a:hover .poster{outline:2px solid var(--accent);outline-offset:2px}
-@media (max-width:43.75em){#posters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Una última fila a medias no se enseña: el RSS trae 10 entradas y alguna puede ser una lista, no una película */
+@media (width>43.75em){#posters>:nth-child(5n+6):nth-last-child(-n+4),#posters>:nth-child(5n+6):nth-last-child(-n+4)~*{display:none}}
+@media (max-width:43.75em){
+  #posters{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #posters>:nth-child(4n+5):nth-last-child(-n+3),#posters>:nth-child(4n+5):nth-last-child(-n+3)~*{display:none}
+}
 .poster{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;background:var(--ph);border:1px solid var(--ink)}
-.stars{font-size:.6875rem}
+.stars{font-size:.75rem}
 
 /* Agenda */
-.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 12px;padding-top:8px}
-.cartel{position:relative;display:flex;flex-direction:column;gap:5px;transform:rotate(var(--r,0deg))}
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 12px}
+.cartel{display:flex;flex-direction:column;gap:4px}
 .cartel:hover{text-decoration:none}
-.cartel:focus-visible{outline-offset:4px} /* el contorno gira con el cartel */
+.cartel:focus-visible{outline-offset:4px}
 .cartel img,.cartel .sin{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--ink);background:var(--ph)}
 .cartel .sin{background:var(--sep);padding:10px;font-family:'Instrument Serif',serif;font-size:1.25rem;line-height:1.05;overflow:hidden}
-.cartel .d{position:absolute;top:-9px;left:-5px;z-index:1;display:flex;flex-direction:column;align-items:flex-start;background:var(--ink);color:var(--paper);padding:3px 6px 4px;line-height:1}
-.cartel .d b{font-family:'Instrument Serif',serif;font-weight:400;font-size:1.375rem}
-.cartel .d span{font:500 .625rem 'IBM Plex Mono',monospace;letter-spacing:.02em}
-.cartel.today .d{background:var(--accent)}
+.cartel .d{font-size:.8125rem}
+.cartel.today .d{color:var(--accent)}
 .cartel p{font-size:.75rem;line-height:1.2}
-.cartel p small{display:block;color:var(--muted)}
-.more{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px;padding-top:10px;border-top:1px dotted var(--dot);font-size:.8125rem}
-.more b{font:500 .75rem 'IBM Plex Mono',monospace;margin-right:5px}
+.cartel .t{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.cartel .sin .t{-webkit-line-clamp:5;overflow-wrap:anywhere} /* sin imagen, el título es el cartel */
+.cartel p small{display:block;font-size:inherit;color:var(--muted)}
+.more{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:16px;padding-top:12px;border-top:1px solid var(--sep);font-size:.8125rem}
+.more b{font-weight:400;color:var(--muted);margin-right:4px}
 .more .solo-movil{display:none}
 .more.solo-movil{display:none} /* todo es solo móvil: sin esto queda la raya y la etiqueta vacías */
 .agenda-aviso{font-size:.8125rem}
@@ -174,19 +180,20 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
 .ph figure::before{content:'';position:absolute;inset:0;background:var(--foto) center/cover;filter:blur(24px);scale:1.2}
 .ph figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain} /* absoluta: si no, la vertical estira la caja */
 .foto-frase{font-family:'Instrument Serif',serif;font-size:1.625rem;line-height:1.05}
-.foto-meta,.foto-cuenta{font-family:'IBM Plex Mono',monospace;font-size:.6875rem;color:var(--muted)}
+.foto-meta{font-size:.75rem;color:var(--muted)}
+.foto-cuenta{font-family:'IBM Plex Mono',monospace;color:var(--muted)}
 .thumbs{display:flex;flex-wrap:wrap;gap:5px}
 .thumbs button{width:40px;height:40px;padding:0;border:0;background:var(--ph);cursor:pointer}
 .thumbs img{display:block;width:100%;height:100%;object-fit:cover}
 .thumbs button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
 
-/* Cosillas que uso */
+/* Lo que uso */
 .uso{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
 .uso h3{font-weight:400;font-size:.8125rem;color:var(--muted);margin-bottom:2px}
 .uso ul{list-style:none}
-.u{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;padding:5px 0;border-bottom:1px dotted var(--dot);font-size:.875rem}
+.u{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;padding:4px 0;border-bottom:1px solid var(--sep);font-size:.9375rem}
 .u-n{min-width:0}
-.u-c{flex-shrink:0;font:.6875rem 'IBM Plex Mono',monospace;color:var(--muted);text-align:right}
+.u-c{flex-shrink:0;font-size:.75rem;color:var(--muted);text-align:right}
 .u small{flex-basis:100%;font-size:.75rem;color:var(--muted)}
 .uso a{text-decoration:underline;text-decoration-color:var(--uline);text-underline-offset:3px}
 .uso a:hover{text-decoration-color:var(--accent)}
@@ -264,21 +271,21 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
           </div>
         </section>
         <section class="pad" id="agenda" aria-labelledby="agenda-t">
-          <div class="sh"><h2 id="agenda-t">Pasa en Zaragoza</h2></div>
+          <div class="sh"><h2 id="agenda-t">Agenda de Zaragoza</h2></div>
         </section>
         <section class="pad" id="uso" aria-labelledby="uso-t">
-          <div class="sh"><h2 id="uso-t">Cosillas que uso</h2></div>
+          <div class="sh"><h2 id="uso-t">Lo que uso</h2></div>
           <div class="uso">
             <div>
               <h3>Software</h3>
               <ul role="list">
-              <li class="u"><span class="u-n">LibreWolf + Firefox</span><span class="u-c">Navegador</span><small>Chromium si toca. Fennec en móvil</small></li>
+              <li class="u"><span class="u-n">LibreWolf + Firefox</span><span class="u-c">Navegador</span><small>Chromium si hace falta; Fennec en móvil</small></li>
               <li class="u"><span class="u-n">Proton Mail + Tuta</span><span class="u-c">Correo</span></li>
               <li class="u"><span class="u-n">Qwant</span><span class="u-c">Buscador</span></li>
-              <li class="u"><span class="u-n">qBittorrent</span><span class="u-c">Torrent</span><small>Si eres principiante, te recomiendo probar <a href="https://torlink.bairon.dev/get-started" target="_blank" rel="noopener">TorLink</a></small></li>
+              <li class="u"><span class="u-n">qBittorrent</span><span class="u-c">Torrent</span><small>Para empezar, <a href="https://torlink.bairon.dev/get-started" target="_blank" rel="noopener">TorLink</a></small></li>
               <li class="u"><span class="u-n">Windows + <a href="https://bazzite.gg/" target="_blank" rel="noopener">Bazzite</a></span><span class="u-c">OS</span><small>Windows limpiado con <a href="https://github.com/ravendevteam/talon" target="_blank" rel="noopener">Talon</a></small></li>
               <li class="u"><span class="u-n">GrapheneOS</span><span class="u-c">Android</span></li>
-              <li class="u"><span class="u-n"><a href="https://github.com/readest/readest" target="_blank" rel="noopener">Readest</a></span><span class="u-c">Para leer</span></li>
+              <li class="u"><span class="u-n"><a href="https://github.com/readest/readest" target="_blank" rel="noopener">Readest</a></span><span class="u-c">Lector de libros</span></li>
               <li class="u"><span class="u-n"><a href="https://github.com/yuliskov/SmartTube" target="_blank" rel="noopener">SmartTube</a></span><span class="u-c">YouTube</span><small>En Android TV; extensiones en PC</small></li>
               <li class="u"><span class="u-n">Comaps</span><span class="u-c">Mapas</span><small>OpenStreetMap, sin buses ni tranvía</small></li>
               <li class="u"><span class="u-n"><a href="https://www.sumatrapdfreader.org/free-pdf-reader.html" target="_blank" rel="noopener">Sumatra PDF</a></span><span class="u-c">Lector PDF</span></li>
@@ -286,13 +293,13 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
               </ul>
             </div>
             <div>
-              <h3>Webs guays</h3>
+              <h3>Webs</h3>
               <ul role="list">
               <li class="u"><span class="u-n"><a href="https://fitgirl-repacks.site/" target="_blank" rel="noopener">FitGirl</a> / <a href="https://dodi-repacks.site/" target="_blank" rel="noopener">Dodi</a></span><span class="u-c">Juegos</span><small>Repacks</small></li>
               <li class="u"><span class="u-n"><a href="https://github.com/massgravel/Microsoft-Activation-Scripts" target="_blank" rel="noopener">MAS</a></span><span class="u-c">Activar Windows</span><small>También Office</small></li>
               <li class="u"><span class="u-n"><a href="https://github.com/acidicoala/SmokeAPI" target="_blank" rel="noopener">SmokeAPI</a></span><span class="u-c">DLC de Steam</span><small>Con <a href="https://cs.rin.ru/forum/" target="_blank" rel="noopener">cs.rin.ru</a></small></li>
               <li class="u"><span class="u-n"><a href="https://online-fix.me/" target="_blank" rel="noopener">Online-Fix</a></span><span class="u-c">Juegos online</span></li>
-              <li class="u"><span class="u-n">The Pirate Bay</span><span class="u-c">Pelis / software</span><small>Más <a href="https://github.com/qbittorrent/search-plugins/wiki/Unofficial-search-plugins" target="_blank" rel="noopener">plugins de búsqueda de qBittorrent</a></small></li>
+              <li class="u"><span class="u-n">The Pirate Bay</span><span class="u-c">Películas / software</span><small>Con <a href="https://github.com/qbittorrent/search-plugins/wiki/Unofficial-search-plugins" target="_blank" rel="noopener">plugins de búsqueda de qBittorrent</a></small></li>
               <li class="u"><span class="u-n"><a href="https://fmhy.net/" target="_blank" rel="noopener">fmhy.net</a></span><span class="u-c">Mención honorable</span></li>
               </ul>
             </div>
@@ -301,10 +308,8 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(4rem,10v
       </div>
       <div class="col">
         <section class="films pad" aria-labelledby="films-t">
-          <div class="sh"><h2 id="films-t">Últimas pelis</h2><a href="https://boxd.it/9uosP" target="_blank" rel="noopener">Todo en Letterboxd</a></div>
+          <div class="sh"><h2 id="films-t">Últimas películas</h2><a href="https://boxd.it/9uosP" target="_blank" rel="noopener">Todo en Letterboxd</a></div>
           <div id="posters">
-          <span aria-hidden="true"><span class="poster"></span><span class="stars">&nbsp;</span></span>
-          <span aria-hidden="true"><span class="poster"></span><span class="stars">&nbsp;</span></span>
           <span aria-hidden="true"><span class="poster"></span><span class="stars">&nbsp;</span></span>
           <span aria-hidden="true"><span class="poster"></span><span class="stars">&nbsp;</span></span>
           <span aria-hidden="true"><span class="poster"></span><span class="stars">&nbsp;</span></span>

@@ -10,19 +10,19 @@ const una = (o, now = Date.parse('2026-12-10T10:00:00Z')) => agenda([ev(o)], now
 test('etiqueta en hora de Madrid', () => {
     const e = una({ start_datetime: s('2026-12-17T18:30:00Z'), end_datetime: s('2026-12-17T20:00:00Z') });
     assert.equal(e.dia, 17);
-    assert.equal(e.arriba, 'JUE 19:30');
-    assert.equal(e.semana, 'JUE');
+    assert.equal(e.cuando, 'jue 17, 19:30');
+    assert.equal(e.semana, 'jue');
 });
 test('pasada la medianoche en Madrid es el día siguiente', () => {
     const e = una({ start_datetime: s('2026-12-17T23:30:00Z'), end_datetime: s('2026-12-18T01:00:00Z') }, Date.parse('2026-12-17T23:10:00Z'));
     assert.equal(e.dia, 18);
-    assert.equal(e.arriba, 'VIE 00:30');
+    assert.equal(e.cuando, 'vie 18, 00:30');
     assert.equal(e.hoy, true);
 });
-test('evento de varios días ya empezado: HASTA y día de fin', () => {
+test('evento de varios días ya empezado: «hasta el» y día de fin', () => {
     const e = una({ multidate: true, start_datetime: s('2026-12-14T18:00:00Z'), end_datetime: s('2026-12-18T22:00:00Z') }, Date.parse('2026-12-16T10:00:00Z'));
     assert.equal(e.enCurso, true);
-    assert.equal(e.arriba, 'HASTA');
+    assert.equal(e.cuando, 'hasta el 18');
     assert.equal(e.dia, 18);
     assert.equal(e.hoy, false);
 });
@@ -34,7 +34,7 @@ test('url del evento y del cartel', () => {
     assert.equal(e.url, 'https://zgz.convoca.la/event/vermut-solidario');
     assert.equal(e.img, 'https://zgz.convoca.la/media/thumb/c5f7.jpg');
 });
-test('8 carteles; «Y además» con 5–8 solo en móvil y 9–12 siempre', () => {
+test('8 carteles; «Más adelante» con 5–8 solo en móvil y 9–12 siempre', () => {
     const evs = Array.from({ length: 14 }, (_, i) => ev({ slug: 'e' + i, start_datetime: s('2026-12-17T10:00:00Z') + i * 3600, end_datetime: s('2026-12-20T10:00:00Z') }));
     const { carteles, mas } = agenda(evs, Date.parse('2026-12-10T10:00:00Z'));
     assert.equal(carteles.length, 8);
@@ -43,7 +43,7 @@ test('8 carteles; «Y además» con 5–8 solo en móvil y 9–12 siempre', () =
     assert.ok(mas.slice(4).every((m) => !m.soloMovil));
     assert.ok(carteles.every((c) => !c.soloMovil));
 });
-test('con 6 eventos «Y además» son solo móvil', () => {
+test('con 6 eventos «Más adelante» son solo móvil', () => {
     const evs = Array.from({ length: 6 }, (_, i) => ev({ slug: 'e' + i, start_datetime: s('2026-12-17T10:00:00Z') + i * 3600, end_datetime: s('2026-12-20T10:00:00Z') }));
     const { mas } = agenda(evs, Date.parse('2026-12-10T10:00:00Z'));
     assert.equal(mas.length, 2);
