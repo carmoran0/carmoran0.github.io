@@ -17,7 +17,7 @@ Raíz del repositorio
 Directorios principales
 
 - `assets/` — Recursos compartidos por todas las páginas.
-	- `main.js` — Lógica de la portada: racha de Duolingo, ListenBrainz (ahora suena, top de artistas y preview de 30 s), acento de color sacado de la portada, mapa de escuchas del último año, feed de Letterboxd y pie «Actualizada hace X».
+	- `main.js` — Lógica de la portada: racha de Duolingo, ListenBrainz (ahora suena, top de artistas y preview de 30 s), carátula (Spotify; si no, iTunes o Cover Art Archive) y acento de color sacado de ella, mapa de escuchas del último año, feed de Letterboxd y pie «Actualizada hace X».
 	- `agenda.js` — «Agenda de Zaragoza»: pide los eventos a la API pública de Gancio de convoca.la (`https://zgz.convoca.la/api/events`, sin token) y los pinta como carteles con su fecha en hora de Madrid. Si la API falla o no hay eventos, deja una línea con enlace a convoca.la. La función pura `agenda()` se exporta para los tests.
 	- `fotos.js` — Sección «Fotos»: una foto grande con su frase y miniaturas, a partir de `fotos/fotos.json`. Si el JSON no carga o está vacío, la sección sigue oculta.
 	- `theme.js` — Botón de modo claro/oscuro. Dos estados: seguir al sistema o fijar el contrario; si se vuelve a lo del sistema, se borra lo guardado.
@@ -48,6 +48,7 @@ Directorios principales
 	- `update-scrobbles.js` — Cuenta las escuchas por día (hora de Madrid) con la API pública de ListenBrainz (sin token) y guarda `data/scrobbles.json`, hasta ayer (hoy aún no ha acabado). Solo pide los días que faltan y los últimos 30; los días anteriores a lo que tiene ListenBrainz conservan el valor guardado.
 	- `fotos.py` — Herramienta local (Python + Pillow, `pip install pillow`): crea en `fotos/mini/` las miniaturas de 120×120 que falten. La web no depende de ella.
 	- `fotos.test.js`, `agenda.test.js` — `fotos.test.js` comprueba `fotos.json` (campos, que cada foto y su miniatura existan, miniaturas de 15 KB como mucho, sin nombres repetidos). `agenda.test.js` comprueba `agenda()`: hora de Madrid, medianoche, eventos de varios días, sin cartel, sin fecha de fin y lista vacía.
+	- `main.test.js` — Comprueba que el resultado de iTunes es la misma canción y no otra del mismo artista.
 	- `update-scrobbles.test.js` — Comprueba la medianoche de Madrid en los cambios de hora y que cada escucha cae en su día.
 	- `csp.js` — La CSP va en una `<meta>` de cada página y permite los `<script>` en línea por su hash. **Si se toca un script en línea (o las speculation rules), hay que ejecutar `node developer/csp.js`**; si no, el navegador lo bloquea.
 	- `csp.test.js` — Falla si alguna CSP no está al día.

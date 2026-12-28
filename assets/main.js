@@ -2,6 +2,13 @@
 (() => {
     'use strict';
 
+    // ¿Es la misma canción? Sin tildes, signos ni mayúsculas, y admitiendo coletillas («Remastered»)
+    const plain = (s) => s.normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+    const sameSong = (a, b) => plain(a).includes(plain(b)) || plain(b).includes(plain(a));
+
+    if (typeof module !== 'undefined') module.exports = { sameSong };
+    if (typeof document === 'undefined') return;
+
     // ListenBrainz: la lectura es pública y no lleva token, así que aquí no hay ninguna clave
     const USER = 'carmoran';
     const PROFILE = `https://listenbrainz.org/user/${USER}/`;
@@ -46,11 +53,12 @@
         }
         return out;
     };
-    // Búsqueda en iTunes por canción: sirve para la preview y, si MusicBrainz no tiene el disco, para la carátula
+    const getJson = (url, params) => fetch(`${url}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(5000) }).then((r) => r.json());
+    // Búsqueda en iTunes por canción: sirve para la preview y, si no hay carátula en Spotify, también para eso.
+    // Se mira el título: a veces el primer resultado es otra canción del mismo artista.
     const itunesCache = {};
-    const itunes = (term) => (itunesCache[term] ??= fetch('https://itunes.apple.com/search?' + new URLSearchParams({ term, entity: 'song', limit: '1' }))
-        .then((r) => r.json())
-        .then((d) => d?.results?.[0] || null)
+    const itunes = ({ name, artist }) => (itunesCache[`${artist} ${name}`] ??= getJson('https://itunes.apple.com/search', { term: `${artist} ${name}`, entity: 'song', limit: 5 })
+        .then((d) => d?.results?.find((r) => sameSong(r.trackName, name)) || null)
         .catch(() => null));
     const rtf = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
     const ago = (uts) => {
@@ -131,23 +139,21 @@
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTint);
 
     // Carátula: con CORS para poder leer el color. Si el servidor dejara de mandar CORS,
-    // se vuelve a pedir sin él (se ve igual, solo se pierde el acento).
-    const showCover = (url) => {
+    // se vuelve a pedir sin él (se ve igual, solo se pierde el acento). Devuelve si ha cargado.
+    const showCover = (url, cors = 'anonymous') => new Promise((done) => {
         const img = $('np-img');
         const cover = $('cover');
-        img.addEventListener('load', () => {
-            cover.crossOrigin = img.crossOrigin;
+        img.onload = () => {
+            cover.crossOrigin = cors;
             cover.src = img.currentSrc;
             cover.hidden = false;
             tintFrom(img);
-        }, { once: true });
-        img.addEventListener('error', () => {
-            if (img.crossOrigin === null) return;
-            img.removeAttribute('crossorigin');
-            img.src = url;
-        }, { once: true });
+            done(true);
+        };
+        img.onerror = () => done(cors ? showCover(url, null) : false);
+        img.crossOrigin = cors;
         img.src = url;
-    };
+    });
 
     let track = null;
     // Lo que suena ahora (Spotify lo manda al momento); si no suena nada, la última escucha guardada
@@ -161,11 +167,20 @@
         $('np-when').textContent = l.playing_now ? '● Sonando ahora' : 'Escuchado ' + ago(l.listened_at);
         Object.assign($('np-title'), { textContent: track.name, href: safe(tm.additional_info?.origin_url, PROFILE) });
         $('np-artist').textContent = track.artist;
-        // Carátula del Cover Art Archive si ListenBrainz enlazó el disco; si no, la de iTunes
-        const img = mb?.caa_release_mbid && mb.caa_id
-            ? `https://coverartarchive.org/release/${encodeURIComponent(mb.caa_release_mbid)}/${encodeURIComponent(mb.caa_id)}-500.jpg`
-            : (await itunes(`${track.artist} ${track.name}`))?.artworkUrl100?.replace('100x100bb', '600x600bb');
-        if (img && safe(img, '')) showCover(img);
+        // Carátula: la de Spotify es la exacta y llega en décimas; el Cover Art Archive va por archive.org y tarda
+        // segundos, así que es la última. Si una fuente no la tiene o no carga, se prueba la siguiente.
+        const url = tm.additional_info?.origin_url;
+        const sources = [
+            async () => url?.startsWith('https://open.spotify.com/') && (await getJson('https://open.spotify.com/oembed', { url })).thumbnail_url,
+            async () => (await itunes(track))?.artworkUrl100?.replace('100x100bb', '300x300bb'),
+            () => mb?.caa_release_mbid && mb.caa_id && `https://coverartarchive.org/release/${encodeURIComponent(mb.caa_release_mbid)}/${encodeURIComponent(mb.caa_id)}-250.jpg`,
+        ];
+        for (const source of sources) {
+            try {
+                const img = safe(await source(), '');
+                if (img && await showCover(img)) break;
+            } catch (e) {}
+        }
     }).catch(() => {
         $('np-when').textContent = 'ListenBrainz no responde';
         $('np-title').textContent = 'Ver el perfil en ListenBrainz';
@@ -218,7 +233,7 @@
         setState('loading');
         const term = `${track.artist} ${track.name}`;
         try {
-            const url = safe((await itunes(term))?.previewUrl, '');
+            const url = safe((await itunes(track))?.previewUrl, '');
             if (!url) throw new Error('Sin preview');
             if (!audio) {
                 audio = new Audio();
